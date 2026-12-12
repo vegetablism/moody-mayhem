@@ -234,28 +234,28 @@ if('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controll
   html,body{margin:0;overflow:hidden;background:#050c1d}
   body{display:block !important}
   #app{position:fixed !important;left:var(--appx,0);top:var(--appy,0)}
-  #powers{height:calc(var(--appw,480px) * var(--bar,92) / 480) !important;padding-bottom:max(1%, var(--homebar,0px)) !important}
+  #powers{height:calc(var(--appw,480px) * var(--bar,66) / 480) !important;padding-bottom:max(1%, var(--homebar,0px)) !important}
   #app{width:var(--appw,100vw) !important;height:var(--apph,100vh) !important;aspect-ratio:auto !important;box-shadow:none !important;border-radius:0 !important;flex:none}
   #ui{font-size:calc(var(--appw,480px) * 20 / 480) !important}
   .screen{touch-action:pan-y;overflow-x:hidden !important;overscroll-behavior:none}   /* no sideways swiping on any screen */
   #tutcv{touch-action:none}
-  #powers{position:absolute;left:0;right:0;bottom:0;z-index:30;height:calc(var(--appw,480px) * 92 / 480);display:none;align-items:center;justify-content:center;gap:calc(var(--appw,480px) * 12 / 480);padding:0 3% 1%;
+  #powers{position:absolute;left:0;right:0;bottom:0;z-index:30;height:calc(var(--appw,480px) * 66 / 480);display:none;align-items:center;justify-content:center;gap:calc(var(--appw,480px) * 12 / 480);padding:0 3% 1%;
     background:#081230;border-top:3px solid #000;box-shadow:inset 0 3px 0 #1d3a7a;touch-action:none;pointer-events:auto}
-  #powers .pw{position:relative;flex:1;max-width:calc(var(--appw,480px) * 104 / 480);height:calc(var(--appw,480px) * 74 / 480);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
+  #powers .pw{position:relative;flex:1;max-width:calc(var(--appw,480px) * 104 / 480);height:calc(var(--appw,480px) * 50 / 480);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
     background:#14306e;border:3px solid #000;font-family:var(--px-head);color:#fff;touch-action:none;overflow:hidden;
     box-shadow:inset -3px -3px 0 rgba(0,0,0,.4),inset 3px 3px 0 rgba(255,255,255,.18),3px 3px 0 #000}
-  #powers .pw img{width:calc(var(--appw,480px) * 36 / 480);height:calc(var(--appw,480px) * 36 / 480);image-rendering:pixelated}
+  #powers .pw img{width:calc(var(--appw,480px) * 28 / 480);height:calc(var(--appw,480px) * 28 / 480);image-rendering:pixelated}
   #powers .pw b{font-size:calc(var(--appw,480px) * 8 / 480);letter-spacing:.04em;font-weight:400;line-height:1}
   #powers .pw:active:not(.off){transform:translate(3px,3px);box-shadow:inset -3px -3px 0 rgba(0,0,0,.4)}
   #powers .pw.ready{background:#2a62d6;border-color:#000;animation:pwglow 1.4s steps(2) infinite}
   @keyframes pwglow{50%{box-shadow:inset -3px -3px 0 rgba(0,0,0,.4),inset 3px 3px 0 rgba(255,255,255,.18),3px 3px 0 #000,0 0 0 3px rgba(255,255,255,.5)}}
   #powers .pw.pz{flex:.62;animation:none !important;background:#2b3f73}
-  #powers .pw.pz svg{width:calc(var(--appw,480px) * 26 / 480);height:calc(var(--appw,480px) * 26 / 480)}
+  #powers .pw.pz svg{width:calc(var(--appw,480px) * 20 / 480);height:calc(var(--appw,480px) * 20 / 480)}
   #powers .pw.off{background:#0b1838;color:#6f7fa8}
   #powers .pw.off img{filter:grayscale(1) brightness(.55)}
   #powers .pw .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(2,6,18,.72);pointer-events:none}
-  #powers .pw .n{position:absolute;right:4px;top:3px;font-size:calc(var(--appw,480px) * 9 / 480);color:#ffd27a;text-shadow:1px 1px 0 #000}
-  #powers .pw .t{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:calc(var(--appw,480px) * 14 / 480);color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
+  #powers .pw .n{position:absolute;right:3px;top:2px;font-size:calc(var(--appw,480px) * 10 / 480);color:#ffd27a;text-shadow:1px 1px 0 #000}
+  #powers .pw .t{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:calc(var(--appw,480px) * 13 / 480);color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
 
   /* ---------- LOADING SCREEN ---------- */
   #boot{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;
@@ -318,12 +318,12 @@ const measureView = () => { const p = document.createElement('div');
   const iph = sa && /iPhone|iPod/.test(navigator.userAgent), por = innerWidth <= innerHeight;
   let lv = 0; if(iph){ const q = document.createElement('div'); q.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(q); lv = q.getBoundingClientRect().height; q.remove(); }
   const scr = por ? screen.height : screen.width, outer = por ? outerHeight : 0;
-  const fitX = (() => { try { return Math.max(0, Math.min(200, +localStorage.getItem('moodyFitExtra') || 0)); } catch(e){ return 0; } })();   // the 'Screen fit' setting
-  const full = (iph ? Math.min(Math.max(r.height, innerHeight, lv, scr, outer), scr * 1.1 + 1) : r.height) + (sa ? fitX : 0);   // a home screen app on iPhone fills the whole screen, so take the tallest size iOS reports
+  const fitX = (() => { try { return Math.max(-250, Math.min(250, +localStorage.getItem('moodyFitExtra') || 0)); } catch(e){ return 0; } })();   // the 'Screen fit' setting (can be negative)
+  const full = Math.max(300, r.height + (sa ? fitX : 0));   // starts at the page height iOS says is visible, so it always fits; the setting moves it up or down
   const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, full - pad('paddingTop')), b: pad('paddingBottom'), raw: r.height, sa }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
 const heightFor = v => Math.max(640, Math.min(1100, Math.round(W * v.h / v.w)));
 const VIEW0 = measureView(), H = heightFor(VIEW0);
-const BAR = 92 + Math.round(VIEW0.b * W / VIEW0.w);   // power-button strip plus room for the iPhone home bar   // the strip of power buttons along the bottom of the playfield; you can't fly down into it
+const BAR = 66 + Math.round(VIEW0.b * W / VIEW0.w);   // power-button strip plus room for the iPhone home bar   // the strip of power buttons along the bottom of the playfield; you can't fly down into it
 document.getElementById('game').height = H;
 const T0 = performance.now(); let fitReloads = 0; try { fitReloads = +sessionStorage.getItem('moodyFit') || 0; } catch(e){}
 function fitApp(){ const v = measureView(), sc = Math.min(v.w / W, v.h / H), a = document.getElementById('app'), aw = W * sc, ah = H * sc;
@@ -3909,11 +3909,11 @@ const Game = {
   },
   gradeTarget(){
     const g = this.g, w = W / 2 - 16;
-    return { x: 10 + w * clamp(this.liveGrade() / CONFIG.boss.gradeMax, 0.04, 1), y: 46 };
+    return { x: 50, y: 17 };
   },
   fundsTarget(){
     const g = this.g, x0 = W / 2 + 6, w = W / 2 - 16;
-    return { x: x0 + w * clamp((SAVE.wallet + g.money) / g.fee, 0.04, 1), y: 46 };
+    return { x: W - 34, y: 17 };
   },
   // Money pickup: 5 tiny coins float up into the Funds bar. The value is
   // split between them and added as each one lands.
@@ -4492,10 +4492,7 @@ const Game = {
       const y = (1 - e) * (1 - e) * m.sy + 2 * (1 - e) * e * cy + e * e * tgt.y;
       ctx.globalAlpha = 0.85; ctx.fillStyle = m.kind === 'pt' ? '#7fe3ff' : '#ffd27a'; circle(x, y, 2);
     }
-    if(g.gradePulse > 0){ ctx.strokeStyle = `rgba(127,227,255,${g.gradePulse * 2})`; ctx.lineWidth = 1; ctx.strokeRect(8.5, 40.5, W / 2 - 15, 11); }
     ctx.globalAlpha = 1;
-    if(g.fundsPulse > 0){ ctx.strokeStyle = `rgba(255,210,122,${g.fundsPulse * 2})`; ctx.lineWidth = 1;
-      ctx.strokeRect(W / 2 + 5.5, 40.5, W / 2 - 15, 11); }
     if(g.glow > 0){
       const a = Math.min(1, g.glow / 0.5) * 0.42;
       const grd = ctx.createLinearGradient(0, 0, 0, 150);
@@ -4679,36 +4676,34 @@ const Game = {
 
   drawHUD(g){
     const lv = g.lv, p = g.player;
-    ctx.fillStyle = 'rgba(4,12,32,.86)'; ctx.fillRect(0, 0, W, 58);
-    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 58, W, 1);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff'; ctx.font = `10px ${PIX2}`; ctx.fillText(lv.noInstructor ? lv.subject : lv.instructor.name, 10, 15, g.isBoss ? W / 2 - 50 : W - 100);
-    ctx.fillStyle = '#b4c2e0'; ctx.font = `15px ${PIX}`; ctx.fillText(`Y${lv.year} · ${semesterName(lv.sem)}${lv.boss ? ' · BOSS' : lv.noInstructor ? '' : ' · ' + lv.subject}`, 10, 31);
-    ctx.textAlign = 'right'; ctx.font = '16px sans-serif';
+    ctx.fillStyle = 'rgba(4,12,32,.86)'; ctx.fillRect(0, 0, W, 34);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 34, W, 1);
+    ctx.textBaseline = 'middle';
+    // hearts, middle
+    ctx.textAlign = 'center'; let hs = 26; ctx.font = `${hs}px sans-serif`;
     let hearts = ''; for(let i = 0; i < p.maxHp; i++) hearts += i < p.hp ? '♥' : '♡';
-    ctx.fillStyle = '#ff7a7a'; ctx.fillText(hearts, W - 10, 15);
+    const hw = ctx.measureText(hearts).width; if(hw > 250){ hs = Math.max(12, Math.floor(hs * 250 / hw)); ctx.font = `${hs}px sans-serif`; }   // lots of hearts shrink a little so they never touch the text
+    ctx.fillStyle = '#ff7a7a'; ctx.fillText(hearts, W / 2, 18);
+    // money (your total cash), top right, no bar
+    const cash = SAVE.wallet + g.money;
+    ctx.textAlign = 'right'; ctx.font = `10px ${PIX2}`; ctx.fillStyle = '#ffd27a'; ctx.fillText(`$${cash.toLocaleString()}`, W - 8, 17);
+    ctx.textAlign = 'left'; ctx.font = `10px ${PIX2}`;
     if(g.isBoss){
       const B = CONFIG.boss, secs = Math.ceil(g.timeLeft), need = passFor(lv), grade = Game.liveGrade(), pass = grade >= need;
-      bar(10, 46, W / 2 - 16, 10, grade / B.gradeMax, pass ? '#7be3a4' : '#7fe3ff', `Grade ${grade}/${B.gradeMax}`);
-      if(g.gradeLoss && g.t < g.gradeLoss.until){   // "−2" floats up off the grade bar when you lose a life
-        const k = 1 - (g.gradeLoss.until - g.t) / 1.2; ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ff5c5c'; ctx.font = `12px ${PIX2}`; ctx.textAlign = 'left';
-        ctx.fillText(`−${B.hitPenalty}`, 14 + (W / 2 - 16) * clamp(grade / B.gradeMax, 0.04, 1), 62 + k * 10); ctx.globalAlpha = 1; }
-      // ticks: phase 2 (40) and passing grade / phase 3 (70)
-      [[B.phaseAt[1], '255,159,67'], [B.phaseAt[2], '255,90,90'], [need, '123,227,164']].forEach(([v, c]) => {
-        const tx = 10 + (W / 2 - 16) * v / B.gradeMax; ctx.fillStyle = `rgba(${c},.95)`; ctx.fillRect(tx - .75, 39, 1.5, 14); });
-      // timer: top middle of the top bar
-      ctx.textAlign = 'center'; ctx.font = `14px ${PIX2}`;
+      ctx.fillStyle = pass ? '#7be3a4' : '#7fe3ff'; ctx.fillText(`Grade ${grade}/${B.gradeMax}`, 8, 17);
+      if(g.gradeLoss && g.t < g.gradeLoss.until){   // "−2" floats down when you lose a life
+        const k = 1 - (g.gradeLoss.until - g.t) / 1.2; ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ff5c5c'; ctx.font = `12px ${PIX2}`;
+        ctx.fillText(`−${B.hitPenalty}`, 10, 46 + k * 10); ctx.globalAlpha = 1; }
+      ctx.textAlign = 'center'; ctx.font = `10px ${PIX2}`;   // the boss timer sits just under the hearts
       ctx.fillStyle = secs <= 10 ? `rgba(255,${120 + 60 * Math.sin(g.t * 8)},${120 + 60 * Math.sin(g.t * 8)},1)` : '#ffffff';
-      ctx.fillText(`0:${String(secs).padStart(2, '0')}`, W / 2, 17);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tt = `0:${String(secs).padStart(2, '0')}`; ctx.strokeText(tt, W / 2, 46); ctx.fillText(tt, W / 2, 46);
     } else {
       const done = Math.min(g.lv.assignments, g.assignmentsDone);
-      bar(10, 46, W / 2 - 16, 10, g.progress / g.needed, '#7be3a4', `Assignments ${done}/${lv.assignments}`);
+      ctx.fillStyle = '#7be3a4'; ctx.fillText(`Assignments ${done}/${lv.assignments}`, 8, 12);
+      const bw = 104, bk = clamp(g.progress / g.needed, 0, 1);   // the assignments progress bar, kept (slim)
+      ctx.fillStyle = '#0f1830'; ctx.fillRect(8, 21, bw, 8); ctx.fillStyle = '#7be3a4'; ctx.fillRect(10, 23, Math.round((bw - 4) * bk), 4);
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.strokeRect(8.5, 21.5, bw - 1, 7);
     }
-    // Funds = your TOTAL cash (wallet + what you've grabbed this class).
-    // The bar fills toward this semester's tuition, which you pay after the boss.
-    const cash = SAVE.wallet + g.money, paid = semPaid(lv.k);
-    bar(W / 2 + 6, 46, W / 2 - 16, 10, paid ? 1 : cash / g.fee, '#ffd27a',
-      `$${cash.toLocaleString()}`);
     ctx.textAlign = 'left'; ctx.font = `16px ${PIX}`;
     const parts = [];
     if(g.st.shield) parts.push(p.shieldCd > 0 ? `Shield ${Math.ceil(p.shieldCd)}s` : `Shield READY [${keyLabel(SETTINGS.binds.shield[0])}]`);
@@ -6313,11 +6308,11 @@ const SCREENS = {
 const fitPanel = () => { let x = 0; try { x = +localStorage.getItem('moodyFitExtra') || 0; } catch(e){}
   const v = measureView(), a = document.getElementById('app').getBoundingClientRect();
   return `<div class="panel"><h3>Screen fit</h3>
-    <p class="muted">If the game stops above the bottom edge of your screen, press + until it reaches the edge. The game restarts after each press.</p>
-    <div class="set-row"><label>Extend bottom</label><button class="small" data-act="fitMinus">-</button><span class="val">${x} pt</span><button class="small" data-act="fitPlus">+</button></div>
+    <p class="muted">If the game stops above the bottom edge of your screen, press + to move the bottom edge down. If the buttons are cut off, press - to move it up. The game restarts after each press.</p>
+    <div class="set-row"><label>Bottom edge</label><button class="small" data-act="fitMinus">-</button><span class="val">${x > 0 ? '+' : ''}${x} pt</span><button class="small" data-act="fitPlus">+</button></div>
     <div class="row" style="margin-top:6px"><button class="small" data-act="fitReset">Reset</button></div>
     <p class="muted" style="font-size:.7em;line-height:1.5;margin-top:8px">BUILD 5 &middot; screen ${screen.width}x${screen.height} &middot; page ${innerWidth}x${innerHeight}<br>app bottom ${Math.round(a.bottom)} &middot; safe area top ${v.t} bottom ${v.b} &middot; ${v.sa ? 'home screen app' : 'in browser'}</p></div>`; };
-const setFit = d => { let x = 0; try { x = +localStorage.getItem('moodyFitExtra') || 0; x = d === 0 ? 0 : Math.max(0, Math.min(200, x + d)); localStorage.setItem('moodyFitExtra', String(x)); } catch(e){} location.reload(); };
+const setFit = d => { let x = 0; try { x = +localStorage.getItem('moodyFitExtra') || 0; x = d === 0 ? 0 : Math.max(-250, Math.min(250, x + d)); localStorage.setItem('moodyFitExtra', String(x)); } catch(e){} location.reload(); };
 const ACTIONS = {
   fitPlus: () => setFit(10), fitMinus: () => setFit(-10), fitReset: () => setFit(0),
   go: arg => {
@@ -6416,8 +6411,8 @@ const POWER_BTNS = [
 ];
 (function buildPowerBar(){
   const bar = document.getElementById('powers'); if(!bar) return;
-  bar.innerHTML = POWER_BTNS.map(b => `<button class="pw off" data-act="${b.act}">${iconImg(b.icon, 36)}<b>${b.label}</b><span class="n"></span><span class="cd"></span><span class="t"></span></button>`).join('');
-  bar.insertAdjacentHTML('beforeend', `<button class="pw pz ready" data-act="pause"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="#fff" d="M2 1h2v8H2zM6 1h2v8H6z"/></svg><b>PAUSE</b></button>`);
+  bar.innerHTML = POWER_BTNS.map(b => `<button class="pw off" data-act="${b.act}">${iconImg(b.icon, 28)}<span class="n"></span><span class="cd"></span><span class="t"></span></button>`).join('');
+  bar.insertAdjacentHTML('beforeend', `<button class="pw pz ready" data-act="pause"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="#fff" d="M2 1h2v8H2zM6 1h2v8H6z"/></svg></button>`);
   bar.querySelectorAll('.pw').forEach(el => {
     const press = e => { e.preventDefault(); e.stopPropagation(); if(el.dataset.act === 'pause'){ if(Game.state === 'playing') Game.pause(); } else Input.virt.add(el.dataset.act); };
     el.addEventListener('pointerdown', press); el.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
