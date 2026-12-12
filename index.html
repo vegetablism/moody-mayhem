@@ -13,7 +13,9 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#0a1530">
 <meta name="apple-mobile-web-app-title" content="Moody Demo">
-<script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controller; let reloaded = false;   // when an update installs, restart once so the new version shows right away
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(had && !reloaded){ reloaded = true; location.reload(); } }); }</script>
 <title>Moody Aviation Mobile DEMO</title>
 <style>
   /* Theme: navy blue + white. Change the variables below to re-theme the menus. */
@@ -229,9 +231,9 @@
   /* ---------- MOBILE (iPhone 12 and friends) ---------- */
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   body{touch-action:none}
-  html,body{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto}
+  html,body{margin:0;overflow:hidden;background:#050c1d}
   body{display:block !important}
-  #app{position:absolute !important;left:var(--appx,0);top:var(--appy,0)}
+  #app{position:fixed !important;left:var(--appx,0);top:var(--appy,0)}
   #powers{height:calc(var(--appw,480px) * var(--bar,92) / 480) !important;padding-bottom:max(1%, var(--homebar,0px)) !important}
   #app{width:var(--appw,100vw) !important;height:var(--apph,100vh) !important;aspect-ratio:auto !important;box-shadow:none !important;border-radius:0 !important;flex:none}
   #ui{font-size:calc(var(--appw,480px) * 20 / 480) !important}
@@ -254,10 +256,32 @@
   #powers .pw .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(2,6,18,.72);pointer-events:none}
   #powers .pw .n{position:absolute;right:4px;top:3px;font-size:calc(var(--appw,480px) * 9 / 480);color:#ffd27a;text-shadow:1px 1px 0 #000}
   #powers .pw .t{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:calc(var(--appw,480px) * 14 / 480);color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
+
+  /* ---------- LOADING SCREEN ---------- */
+  #boot{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;
+    background:linear-gradient(#050c1d,#0d2150 70%,#1b3a7a);transition:opacity .45s steps(6)}
+  #boot.out{opacity:0;pointer-events:none}
+  #boot .stars{position:absolute;inset:0}
+  #boot .stars i{position:absolute;width:3px;height:3px;background:#fff;animation:bootStars 2.4s steps(1) infinite}
+  @keyframes bootStars{50%{opacity:.25}}
+  #boot h1{position:relative;margin:0 0 6%;font-family:var(--px-head,monospace);font-size:2.2em;line-height:1.35;letter-spacing:.06em;color:#fff;text-shadow:4px 4px 0 #1b3a7a,-2px -2px 0 #000}
+  #boot .bootdemo{position:relative;display:none;margin:-3% 0 7%;padding:.35em .9em;font-family:var(--px-head,monospace);font-size:.8em;letter-spacing:.3em;color:#1a1200;background:#ffd166;border:2px solid #000;box-shadow:inset 0 0 0 2px #fff0b8,3px 3px 0 #000}
+  #boot .sky{position:relative;width:100%;height:18%;margin-bottom:5%}
+  #boot canvas{position:absolute;top:0;left:0;width:34%;height:auto;image-rendering:pixelated;animation:bootFly 3.4s linear infinite}
+  @keyframes bootFly{0%{left:-40%;top:30%}25%{top:10%}50%{top:34%}75%{top:8%}100%{left:106%;top:30%}}
+  #boot .bar{position:relative;width:62%;height:1.3em;border:3px solid #fff;background:#050c1d;padding:2px;box-shadow:3px 3px 0 #000}
+  #boot .bar i{display:block;height:100%;width:6%;background:repeating-linear-gradient(90deg,#7be3a4 0 8px,#3f9d6a 8px 10px);transition:width .25s steps(5)}
+  #boot p{position:relative;margin:6% 0 0;font-family:var(--px-head,monospace);font-size:.72em;letter-spacing:.14em;color:#b4c2e0}
+  #boot p.ready{color:#fff;animation:bootBlink 1s steps(1) infinite}
+  @keyframes bootBlink{50%{opacity:.25}}
 </style>
 </head>
 <body>
 <div id="app">
+  <div id="boot"><div class="stars"></div>
+    <h1>MOODY<br>AVIATION</h1><div class="bootdemo" id="bootdemo">DEMO</div>
+    <div class="sky"><canvas id="bootcv" width="36" height="15"></canvas></div>
+    <div class="bar"><i id="bootfill"></i></div><p id="boottxt">LOADING...</p></div>
   <canvas id="game" width="480" height="640"></canvas>
   <div id="ui"></div>
   <div id="powers"></div>
@@ -290,7 +314,9 @@ const W = 480, TAU = Math.PI * 2;
 const measureView = () => { const p = document.createElement('div');
   p.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.documentElement.appendChild(p); const r = p.getBoundingClientRect(), cs = getComputedStyle(p), pad = k => parseFloat(cs[k]) || 0;
-  const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, r.height - pad('paddingTop')), b: pad('paddingBottom') }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
+  const sa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const full = Math.max(r.height, (sa && /iPhone|iPod/.test(navigator.userAgent)) ? (innerWidth <= innerHeight ? screen.height : screen.width) : 0);   // a home screen app on iPhone fills the whole screen
+  const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, full - pad('paddingTop')), b: pad('paddingBottom'), raw: r.height, sa }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
 const heightFor = v => Math.max(640, Math.min(1100, Math.round(W * v.h / v.w)));
 const VIEW0 = measureView(), H = heightFor(VIEW0);
 const BAR = 92 + Math.round(VIEW0.b * W / VIEW0.w);   // power-button strip plus room for the iPhone home bar   // the strip of power buttons along the bottom of the playfield; you can't fly down into it
@@ -6413,8 +6439,43 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 UI.show('menu');
-unlockAudio();   // try to start the menu song on load
 requestAnimationFrame(frame);
+// Screen readout for sizing problems: tap the top-left corner of the screen 5 times to show it or hide it.
+(function(){ let taps = [], box = null;
+  const show = () => { const v = measureView(), a = document.getElementById('app').getBoundingClientRect(), vv = window.visualViewport;
+    box.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'), 'screen ' + screen.width + 'x' + screen.height, 'probe h ' + Math.round(v.raw) + '  standalone ' + v.sa,
+      'insets top ' + v.t + ' bottom ' + v.b, 'used h ' + Math.round(v.h) + '  H ' + H + '  BAR ' + BAR, 'app ' + [a.left, a.top, a.right, a.bottom].map(Math.round).join(',')].join('\n'); };
+  document.addEventListener('pointerdown', e => { if(e.clientX > 80 || e.clientY > 80) return; const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n);
+    if(taps.length >= 5){ taps = []; if(box){ box.remove(); box = null; return; } box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:6px;right:6px;bottom:90px;z-index:9999;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#7be3a4;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(box); show(); setInterval(() => { if(box) show(); }, 700); } }, true); })();
+// ---- boot: warm up the pixel art and wait for the fonts, then ask for a tap. The tap is what unlocks sound on an iPhone.
+function unlockIOSAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iOS 16.4+: sound plays even with the silent switch on
+  try{ if(!navigator.audioSession && !window.__keepAudio){ const a = document.createElement('audio'); a.setAttribute('playsinline', ''); a.loop = true; a.src = 'data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; a.play().catch(() => {}); window.__keepAudio = a; } }catch(e){}   // older iOS: a silent clip does the same job
+  try{ Sound.init(); const c = Sound.ctx; if(c){ c.resume(); const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { try{ if(!document.hidden && Sound.ctx && Sound.ctx.state !== 'running') Sound.ctx.resume(); }catch(e){} });
+(function boot(){
+  const el = document.getElementById('boot'); if(!el) return;
+  const fill = document.getElementById('bootfill'), txt = document.getElementById('boottxt'), t0 = performance.now(); let done = false;
+  if(typeof DEMO_LAST !== 'undefined') document.getElementById('bootdemo').style.display = 'inline-block';
+  try{ const cv = document.getElementById('bootcv'), x = cv.getContext('2d'); x.drawImage(hazardCanvas('c172', 0), 0, 0); }catch(e){}
+  try{ const st = el.querySelector('.stars'); for(let i = 0; i < 46; i++){ const d = document.createElement('i'); d.style.left = (Math.random() * 98) + '%'; d.style.top = (Math.random() * 98) + '%'; d.style.opacity = (.35 + Math.random() * .65).toFixed(2); d.style.animationDelay = (-Math.random() * 2.4).toFixed(2) + 's'; if(Math.random() < .3){ d.style.width = d.style.height = '5px'; } st.appendChild(d); } }catch(e){}
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const steps = [
+    () => { for(const k in HAZARD_SPRITES){ const v = HAZARD_SPRITES[k].variants; for(let i = 0; i < (v ? v.length : 1); i++) hazardCanvas(k, i); } },
+    () => { UPGRADES.forEach(u => upgradeIcon(u.id)); },
+    () => { ITEMS.forEach(it => { try{ upgradeIcon(it.id); }catch(e){} }); },
+    () => Promise.race([document.fonts && document.fonts.ready, wait(3500)]),
+  ];
+  (async () => {
+    for(let i = 0; i < steps.length; i++){ try{ await steps[i](); }catch(e){} fill.style.width = Math.round((i + 1) / steps.length * 100) + '%'; await wait(120); }
+    const left = 1400 - (performance.now() - t0); if(left > 0) await wait(left);
+    txt.textContent = 'TAP TO START'; txt.className = 'ready';
+    const go = e => { if(done) return; done = true; if(e && e.cancelable) e.preventDefault(); unlockIOSAudio(); unlockAudio(); el.classList.add('out'); setTimeout(() => el.remove(), 600); };
+    el.addEventListener('touchend', go); el.addEventListener('click', go); document.addEventListener('keydown', go, { once: true });
+  })();
+})();
 </script>
 </body>
 </html>
