@@ -279,9 +279,9 @@ if('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controll
 <body>
 <div id="app">
   <div id="boot"><div class="stars"></div>
-    <h1>MOODY<br>AVIATION</h1><div class="bootdemo" id="bootdemo">DEMO</div>
+    <h1>MOODY<br>AVIATION</h1><div class="bootdemo" id="bootdemo">DEMO</div><div style="position:relative;margin:-5% 0 6%;font:bold 13px monospace;letter-spacing:.15em;color:#9fb4e0">BUILD 5</div>
     <div class="sky"><canvas id="bootcv" width="36" height="15"></canvas></div>
-    <div class="bar"><i id="bootfill"></i></div><p id="boottxt">LOADING...</p><small style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;font:10px monospace;color:#6f82ad">BUILD 4</small></div>
+    <div class="bar"><i id="bootfill"></i></div><p id="boottxt">LOADING...</p></div>
   <canvas id="game" width="480" height="640"></canvas>
   <div id="ui"></div>
   <div id="powers"></div>
@@ -6079,7 +6079,7 @@ const SCREENS = {
   menu: { render: () => { const l = LEVELS[firstOpen()]; return `
     <div class="screen center" style="justify-content:flex-start;padding-top:13%;position:relative">
       <h1 class="title-float">MOODY<br>AVIATION</h1>
-      <div class="demobadge">DEMO</div>
+      <div class="demobadge">DEMO</div><div style="font:bold 12px monospace;letter-spacing:.15em;color:#9fb4e0;margin:-2px 0 8px">BUILD 5</div>
       <p>${YEARS[l.year - 1].name} · ${semesterName(l.sem)} · ${SAVE.progress}/${LEVELS.length} classes passed</p>
       <div class="row">${currency()}</div>
       <div class="menu-buttons">
@@ -6446,7 +6446,7 @@ requestAnimationFrame(frame);
 // Screen readout for sizing problems: tap the top-left corner of the screen 5 times to show it or hide it.
 (function(){ let taps = [], box = null;
   const show = () => { const v = measureView(), a = document.getElementById('app').getBoundingClientRect(), vv = window.visualViewport;
-    box.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'), 'BUILD 4  screen ' + screen.width + 'x' + screen.height + '  outer ' + outerHeight, 'probe h ' + Math.round(v.raw) + '  standalone ' + v.sa,
+    box.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'), 'BUILD 5  screen ' + screen.width + 'x' + screen.height + '  outer ' + outerHeight, 'probe h ' + Math.round(v.raw) + '  standalone ' + v.sa,
       'insets top ' + v.t + ' bottom ' + v.b, 'used h ' + Math.round(v.h) + '  H ' + H + '  BAR ' + BAR, 'app ' + [a.left, a.top, a.right, a.bottom].map(Math.round).join(',')].join('\n'); };
   document.addEventListener('pointerdown', e => { if(e.clientX > 80 || e.clientY > 80) return; const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n);
     if(taps.length >= 5){ taps = []; if(box){ box.remove(); box = null; return; } box = document.createElement('pre');
