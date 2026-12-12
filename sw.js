@@ -1,5 +1,5 @@
 // Offline support. The game files are saved on first visit; the two pixel fonts (from a CDN) are saved the first time they load.
-const VERSION = 'moody-demo-7236c37d', FONTS = 'moody-fonts';
+const VERSION = 'moody-demo-1f6dcbb9', FONTS = 'moody-fonts';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

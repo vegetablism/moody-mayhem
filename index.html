@@ -281,7 +281,7 @@ if('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controll
   <div id="boot"><div class="stars"></div>
     <h1>MOODY<br>AVIATION</h1><div class="bootdemo" id="bootdemo">DEMO</div>
     <div class="sky"><canvas id="bootcv" width="36" height="15"></canvas></div>
-    <div class="bar"><i id="bootfill"></i></div><p id="boottxt">LOADING...</p></div>
+    <div class="bar"><i id="bootfill"></i></div><p id="boottxt">LOADING...</p><small style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;font:10px monospace;color:#6f82ad">BUILD 4</small></div>
   <canvas id="game" width="480" height="640"></canvas>
   <div id="ui"></div>
   <div id="powers"></div>
@@ -315,7 +315,10 @@ const measureView = () => { const p = document.createElement('div');
   p.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.documentElement.appendChild(p); const r = p.getBoundingClientRect(), cs = getComputedStyle(p), pad = k => parseFloat(cs[k]) || 0;
   const sa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
-  const full = Math.max(r.height, (sa && /iPhone|iPod/.test(navigator.userAgent)) ? (innerWidth <= innerHeight ? screen.height : screen.width) : 0);   // a home screen app on iPhone fills the whole screen
+  const iph = sa && /iPhone|iPod/.test(navigator.userAgent), por = innerWidth <= innerHeight;
+  let lv = 0; if(iph){ const q = document.createElement('div'); q.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(q); lv = q.getBoundingClientRect().height; q.remove(); }
+  const scr = por ? screen.height : screen.width, outer = por ? outerHeight : 0;
+  const full = iph ? Math.min(Math.max(r.height, innerHeight, lv, scr, outer), scr * 1.1 + 1) : r.height;   // a home screen app on iPhone fills the whole screen, so take the tallest size iOS reports
   const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, full - pad('paddingTop')), b: pad('paddingBottom'), raw: r.height, sa }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
 const heightFor = v => Math.max(640, Math.min(1100, Math.round(W * v.h / v.w)));
 const VIEW0 = measureView(), H = heightFor(VIEW0);
@@ -6443,7 +6446,7 @@ requestAnimationFrame(frame);
 // Screen readout for sizing problems: tap the top-left corner of the screen 5 times to show it or hide it.
 (function(){ let taps = [], box = null;
   const show = () => { const v = measureView(), a = document.getElementById('app').getBoundingClientRect(), vv = window.visualViewport;
-    box.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'), 'screen ' + screen.width + 'x' + screen.height, 'probe h ' + Math.round(v.raw) + '  standalone ' + v.sa,
+    box.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'), 'BUILD 4  screen ' + screen.width + 'x' + screen.height + '  outer ' + outerHeight, 'probe h ' + Math.round(v.raw) + '  standalone ' + v.sa,
       'insets top ' + v.t + ' bottom ' + v.b, 'used h ' + Math.round(v.h) + '  H ' + H + '  BAR ' + BAR, 'app ' + [a.left, a.top, a.right, a.bottom].map(Math.round).join(',')].join('\n'); };
   document.addEventListener('pointerdown', e => { if(e.clientX > 80 || e.clientY > 80) return; const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n);
     if(taps.length >= 5){ taps = []; if(box){ box.remove(); box = null; return; } box = document.createElement('pre');
