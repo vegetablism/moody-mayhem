@@ -232,9 +232,10 @@
   html,body{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto}
   body{display:block !important}
   #app{position:absolute !important;left:var(--appx,0);top:var(--appy,0)}
+  #powers{height:calc(var(--appw,480px) * var(--bar,92) / 480) !important;padding-bottom:max(1%, var(--homebar,0px)) !important}
   #app{width:var(--appw,100vw) !important;height:var(--apph,100vh) !important;aspect-ratio:auto !important;box-shadow:none !important;border-radius:0 !important;flex:none}
   #ui{font-size:calc(var(--appw,480px) * 20 / 480) !important}
-  .screen{touch-action:pan-y}
+  .screen{touch-action:pan-y;overflow-x:hidden !important;overscroll-behavior:none}   /* no sideways swiping on any screen */
   #tutcv{touch-action:none}
   #powers{position:absolute;left:0;right:0;bottom:0;z-index:30;height:calc(var(--appw,480px) * 92 / 480);display:none;align-items:center;justify-content:center;gap:calc(var(--appw,480px) * 12 / 480);padding:0 3% 1%;
     background:linear-gradient(rgba(4,10,26,0),rgba(4,10,26,.78) 38%);touch-action:none;pointer-events:auto}
@@ -289,14 +290,14 @@ const W = 480, TAU = Math.PI * 2;
 const measureView = () => { const p = document.createElement('div');
   p.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.documentElement.appendChild(p); const r = p.getBoundingClientRect(), cs = getComputedStyle(p), pad = k => parseFloat(cs[k]) || 0;
-  const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, r.height - pad('paddingTop') - pad('paddingBottom')) }; p.remove(); return v; };
+  const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, r.height - pad('paddingTop')), b: pad('paddingBottom') }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
 const heightFor = v => Math.max(640, Math.min(1100, Math.round(W * v.h / v.w)));
-const H = heightFor(measureView());
-const BAR = 92;   // the strip of power buttons along the bottom of the playfield; you can't fly down into it
+const VIEW0 = measureView(), H = heightFor(VIEW0);
+const BAR = 92 + Math.round(VIEW0.b * W / VIEW0.w);   // power-button strip plus room for the iPhone home bar   // the strip of power buttons along the bottom of the playfield; you can't fly down into it
 document.getElementById('game').height = H;
 const T0 = performance.now(); let fitReloads = 0; try { fitReloads = +sessionStorage.getItem('moodyFit') || 0; } catch(e){}
 function fitApp(){ const v = measureView(), sc = Math.min(v.w / W, v.h / H), a = document.getElementById('app'), aw = W * sc, ah = H * sc;
-  a.style.setProperty('--appw', aw.toFixed(2) + 'px'); a.style.setProperty('--apph', ah.toFixed(2) + 'px');
+  a.style.setProperty('--appw', aw.toFixed(2) + 'px'); a.style.setProperty('--apph', ah.toFixed(2) + 'px'); a.style.setProperty('--bar', BAR); a.style.setProperty('--homebar', v.b.toFixed(2) + 'px');
   a.style.setProperty('--appx', (v.l + (v.w - aw) / 2).toFixed(2) + 'px'); a.style.setProperty('--appy', (v.t + (v.h - ah) / 2).toFixed(2) + 'px');
   // iOS sometimes reports a different size just after a home screen app launches: if so, rebuild once at the right size.
   if(performance.now() - T0 < 4000 && Math.abs(heightFor(v) - H) > 6 && fitReloads < 2){ try { sessionStorage.setItem('moodyFit', fitReloads + 1); } catch(e){} location.reload(); } }
