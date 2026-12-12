@@ -240,7 +240,7 @@ if('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controll
   .screen{touch-action:pan-y;overflow-x:hidden !important;overscroll-behavior:none}   /* no sideways swiping on any screen */
   #tutcv{touch-action:none}
   #powers{position:absolute;left:0;right:0;bottom:0;z-index:30;height:calc(var(--appw,480px) * 92 / 480);display:none;align-items:center;justify-content:center;gap:calc(var(--appw,480px) * 12 / 480);padding:0 3% 1%;
-    background:linear-gradient(rgba(4,10,26,0),rgba(4,10,26,.78) 38%);touch-action:none;pointer-events:auto}
+    background:#081230;border-top:3px solid #000;box-shadow:inset 0 3px 0 #1d3a7a;touch-action:none;pointer-events:auto}
   #powers .pw{position:relative;flex:1;max-width:calc(var(--appw,480px) * 104 / 480);height:calc(var(--appw,480px) * 74 / 480);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
     background:#14306e;border:3px solid #000;font-family:var(--px-head);color:#fff;touch-action:none;overflow:hidden;
     box-shadow:inset -3px -3px 0 rgba(0,0,0,.4),inset 3px 3px 0 rgba(255,255,255,.18),3px 3px 0 #000}
@@ -318,7 +318,8 @@ const measureView = () => { const p = document.createElement('div');
   const iph = sa && /iPhone|iPod/.test(navigator.userAgent), por = innerWidth <= innerHeight;
   let lv = 0; if(iph){ const q = document.createElement('div'); q.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(q); lv = q.getBoundingClientRect().height; q.remove(); }
   const scr = por ? screen.height : screen.width, outer = por ? outerHeight : 0;
-  const full = iph ? Math.min(Math.max(r.height, innerHeight, lv, scr, outer), scr * 1.1 + 1) : r.height;   // a home screen app on iPhone fills the whole screen, so take the tallest size iOS reports
+  const fitX = (() => { try { return Math.max(0, Math.min(200, +localStorage.getItem('moodyFitExtra') || 0)); } catch(e){ return 0; } })();   // the 'Screen fit' setting
+  const full = (iph ? Math.min(Math.max(r.height, innerHeight, lv, scr, outer), scr * 1.1 + 1) : r.height) + (sa ? fitX : 0);   // a home screen app on iPhone fills the whole screen, so take the tallest size iOS reports
   const v = { l: pad('paddingLeft'), t: pad('paddingTop'), w: Math.max(1, r.width - pad('paddingLeft') - pad('paddingRight')), h: Math.max(1, full - pad('paddingTop')), b: pad('paddingBottom'), raw: r.height, sa }; p.remove(); return v; };   // the playfield runs down to the very bottom edge; the home bar's height (b) is kept clear of buttons
 const heightFor = v => Math.max(640, Math.min(1100, Math.round(W * v.h / v.w)));
 const VIEW0 = measureView(), H = heightFor(VIEW0);
@@ -3445,7 +3446,7 @@ const Game = {
       const B = CONFIG.boss;
       const elapsed = B.duration - g.timeLeft;
       while(g.dropPlan.length && g.dropPlan[0].at <= elapsed){ const d = g.dropPlan.shift();
-        const a = g.arena, x0 = Math.max(30, a.l + 24), x1 = Math.min(W - 30, a.r - 24), y1 = Math.min(H - 50, a.b - 24);   // drop inside the field
+        const a = g.arena, x0 = Math.max(30, a.l + 24), x1 = Math.min(W - 30, a.r - 24), y1 = Math.min(H - 50 - BAR, a.b - 24);   // drop inside the field
         const pt = { x: rand(x0, Math.max(x0 + 1, x1)), y: rand(Math.max(Math.min(200, y1 - 1), Math.min(y1 - 1, a.t + 24)), y1), v: d.v, t: B.pointLife, spin: rand(0, TAU), age: 0, seed: rand(0, 10), trail: 0 };
         if(g.maze){ const S2 = g.inst.def.spikes, T2 = S2.tile; let best = null, bd = 1e9;   // Ian's maze: points always land in an open corridor
           g.maze.open.forEach(k => { const [i2, j2] = k.split(',').map(Number), hx = S2.x0 + i2 * T2 + T2 / 2, hy = S2.y0 + j2 * T2 + T2 / 2, dd = Math.hypot(hx - pt.x, hy - pt.y);
@@ -3476,7 +3477,7 @@ const Game = {
       g.coinPlan.shift(); g.coinsDropped++;
       const ar = g.arena;   // drop inside the open part of the room
       // coins land inside the open part of the room (top to bottom too)
-      const cyLo = ar.t > 71 ? ar.t + 20 : 200, cyHi = Math.max(cyLo + 1, Math.min(H - 50, ar.b - 20));
+      const cyLo = ar.t > 71 ? ar.t + 20 : 200, cyHi = Math.max(cyLo + 1, Math.min(H - 50 - BAR, ar.b - 20));
       const coin = { x: rand(Math.max(30, ar.l + 20), Math.min(W - 30, ar.r - 20)), y: rand(cyLo, cyHi), v: Math.round(rand(...CONFIG.moneyValue) * g.lv.year * st.moneyMult * g.mods.moneyMult), t: CONFIG.moneyLife, age: 0, seed: rand(0, 10), trail: 0 };
       g.coins.push(coin);
       for(let i = 0; i < 8; i++){ const a = i / 8 * TAU;   // appear: a little ring of gold sparkles
@@ -6241,6 +6242,7 @@ const SCREENS = {
       <div class="panel"><h3>Sound</h3>
         ${sl('master', 'Master', 0, 1, 0.05, pct)}${sl('music', 'Music', 0, 1, 0.05, pct)}${sl('sfx', 'Effects', 0, 1, 0.05, pct)}
       </div>
+      ${fitPanel()}
       <div class="panel"><h3>Key Binds</h3><table>${binds}</table>
         <div class="row" style="margin-top:8px"><button class="small" data-act="resetBinds">Reset key binds</button></div></div>
       <div class="panel"><h3>Save Data</h3>
@@ -6308,7 +6310,16 @@ const SCREENS = {
     </div>`; } },
 };
 
+const fitPanel = () => { let x = 0; try { x = +localStorage.getItem('moodyFitExtra') || 0; } catch(e){}
+  const v = measureView(), a = document.getElementById('app').getBoundingClientRect();
+  return `<div class="panel"><h3>Screen fit</h3>
+    <p class="muted">If the game stops above the bottom edge of your screen, press + until it reaches the edge. The game restarts after each press.</p>
+    <div class="set-row"><label>Extend bottom</label><button class="small" data-act="fitMinus">-</button><span class="val">${x} pt</span><button class="small" data-act="fitPlus">+</button></div>
+    <div class="row" style="margin-top:6px"><button class="small" data-act="fitReset">Reset</button></div>
+    <p class="muted" style="font-size:.7em;line-height:1.5;margin-top:8px">BUILD 5 &middot; screen ${screen.width}x${screen.height} &middot; page ${innerWidth}x${innerHeight}<br>app bottom ${Math.round(a.bottom)} &middot; safe area top ${v.t} bottom ${v.b} &middot; ${v.sa ? 'home screen app' : 'in browser'}</p></div>`; };
+const setFit = d => { let x = 0; try { x = +localStorage.getItem('moodyFitExtra') || 0; x = d === 0 ? 0 : Math.max(0, Math.min(200, x + d)); localStorage.setItem('moodyFitExtra', String(x)); } catch(e){} location.reload(); };
 const ACTIONS = {
+  fitPlus: () => setFit(10), fitMinus: () => setFit(-10), fitReset: () => setFit(0),
   go: arg => {
     if(arg === 'settings' || arg === 'shop' || arg === 'customize') UI.returnTo = UI.screen;
     if(UI.screen === 'result') Game.quit();
